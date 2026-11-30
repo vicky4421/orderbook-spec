@@ -2,7 +2,7 @@
 
 | Field        | Value |
 |--------------|-------|
-| Status       | approved |
+| Status       | released |
 | Owner        | Vivek Sawant |
 | Risk level   | HIGH (touches data model and stores customer PII/credentials) |
 | Gates needed | Spec approval, Design approval (HIGH), Merge + release approval |

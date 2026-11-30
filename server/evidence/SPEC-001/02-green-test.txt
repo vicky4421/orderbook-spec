@@ -1,0 +1,32 @@
+﻿uv : D:\Python\orderbook-spec\server\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: 
+The configuration option "asyncio_default_fixture_loop_scope" is unset.
+At line:1 char:1
++ uv run pytest -v 2>&1 | Out-File -FilePath evidence\SPEC-001\02-green ...
++ ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\Python\order...cope" is unset.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio 
+will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope 
+explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", 
+"module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\Python\orderbook-spec\server\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\python\orderbook-spec\server
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_user_register.py::test_health_check_returns_ok PASSED         [ 14%]
+tests/test_user_register.py::test_register_user_success_creates_hashed_user_and_hides_secrets PASSED [ 28%]
+tests/test_user_register.py::test_register_duplicate_email_returns_409 PASSED [ 42%]
+tests/test_user_register.py::test_register_duplicate_username_case_insensitive_returns_409 PASSED [ 57%]
+tests/test_user_register.py::test_register_invalid_email_or_short_password_returns_422 PASSED [ 71%]
+tests/test_user_register.py::test_register_missing_required_fields_returns_422 PASSED [ 85%]
+tests/test_user_register.py::test_register_invalid_role_returns_422 PASSED [100%]
+
+============================== 7 passed in 0.26s ==============================

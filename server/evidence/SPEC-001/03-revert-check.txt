@@ -1,0 +1,98 @@
+﻿uv.exe : D:\Python\orderbook-spec\server\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: 
+PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+At line:2 char:522
++ ... IO.File]::WriteAllText($path, $stub); & uv run pytest -v 2>&1 | Out-F ...
++                                           ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\Python\order...cope" is unset.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio 
+will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope 
+explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", 
+"module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\Python\orderbook-spec\server\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Python\orderbook-spec\server
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_user_register.py::test_health_check_returns_ok PASSED         [ 14%]
+tests/test_user_register.py::test_register_user_success_creates_hashed_user_and_hides_secrets FAILED [ 28%]
+tests/test_user_register.py::test_register_duplicate_email_returns_409 FAILED [ 42%]
+tests/test_user_register.py::test_register_duplicate_username_case_insensitive_returns_409 FAILED [ 57%]
+tests/test_user_register.py::test_register_invalid_email_or_short_password_returns_422 PASSED [ 71%]
+tests/test_user_register.py::test_register_missing_required_fields_returns_422 PASSED [ 85%]
+tests/test_user_register.py::test_register_invalid_role_returns_422 PASSED [100%]
+
+================================== FAILURES ===================================
+______ test_register_user_success_creates_hashed_user_and_hides_secrets _______
+
+client = <httpx.AsyncClient object at 0x0000026F91474690>
+
+    @pytest.mark.asyncio
+    async def test_register_user_success_creates_hashed_user_and_hides_secrets(client):
+        payload = {
+            "username": "vivekshop",
+            "email": "vivek@example.com",
+            "password": "securepassword123",
+            "name": "Vivek Sawant",
+            "contact_number": "9876543210",
+            "shop_name": "Sawant Retail",
+            "role": "shop_owner",
+        }
+        response = await client.post("/api/v1/users/register", json=payload)
+>       assert response.status_code == 201
+E       assert 501 == 201
+E        +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests\test_user_register.py:24: AssertionError
+__________________ test_register_duplicate_email_returns_409 __________________
+
+client = <httpx.AsyncClient object at 0x0000026F91477610>
+
+    @pytest.mark.asyncio
+    async def test_register_duplicate_email_returns_409(client):
+        payload = {
+            "username": "user1",
+            "email": "shared@example.com",
+            "password": "securepassword123",
+            "name": "User One",
+            "contact_number": "9876543210",
+            "shop_name": "Shop One",
+        }
+        response1 = await client.post("/api/v1/users/register", json=payload)
+>       assert response1.status_code == 201
+E       assert 501 == 201
+E        +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests\test_user_register.py:59: AssertionError
+________ test_register_duplicate_username_case_insensitive_returns_409 ________
+
+client = <httpx.AsyncClient object at 0x0000026F9140AEA0>
+
+    @pytest.mark.asyncio
+    async def test_register_duplicate_username_case_insensitive_returns_409(client):
+        payload = {
+            "username": "VivekShop",
+            "email": "vivek1@example.com",
+            "password": "securepassword123",
+            "name": "Vivek Sawant",
+            "contact_number": "9876543210",
+            "shop_name": "Sawant Retail",
+        }
+        response1 = await client.post("/api/v1/users/register", json=payload)
+>       assert response1.status_code == 201
+E       assert 501 == 201
+E        +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests\test_user_register.py:84: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_user_register.py::test_register_user_success_creates_hashed_user_and_hides_secrets
+FAILED tests/test_user_register.py::test_register_duplicate_email_returns_409
+FAILED tests/test_user_register.py::test_register_duplicate_username_case_insensitive_returns_409
+========================= 3 failed, 4 passed in 0.16s =========================

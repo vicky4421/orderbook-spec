@@ -1,0 +1,6 @@
+SPEC-001 unrun checks
+
+- MongoDB Atlas integration: NOT RUN. pytest is intentionally configured to use mongomock-motor per SPEC-001 D4; no Atlas URI or network connection was used.
+- Development server startup (uv run uvicorn app.main:app --reload): NOT RUN. The HTTP behavior was exercised through pytest's ASGI client.
+- Lint/type-check tools (ruff/mypy): NOT RUN. These were not specified as required verification commands in AGENT.md, and no required lint/type-check command was established by the spec.
+- Client tests/build: NOT RUN. SPEC-001 is server-only and Section 5 prohibits touching client/**.
