@@ -1,0 +1,36 @@
+[project]
+name = "server"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "vicky", email = "vicky210490@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "beanie>=2.2.0",
+    "fastapi>=0.165.0",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.3",
+    "pydantic[email]>=2.14.4",
+    "pyjwt>=2.15.1",
+    "pymongo>=4.20.2",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+server = "server:main"
+
+[build-system]
+requires = ["uv_build>=0.12.11,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name="app"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
