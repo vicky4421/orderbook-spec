@@ -9,7 +9,7 @@
 - **Language:** Python 3.13+ (strict PEP 604 type hints: `str | None`, `list[str]`, Pydantic v2).
 - **Package Manager:** `uv` ONLY. Never use `pip`, `poetry`, or `requirements.txt`.
 - **Core Packages:** `fastapi`, `beanie`, `pymongo`, `pydantic-settings`, `pydantic[email]`, `pyjwt`, `pwdlib[argon2]`, `uvicorn[standard]`.
-- **Testing:** `pytest`, `pytest-asyncio`, `httpx` (`AsyncClient`).
+- **Testing:** `pytest`, `pytest-asyncio`, `httpx` (`AsyncClient`), `mongomock-motor`.
 
 ## 3. Exact Verification Commands
 Run inside `orderbook/server` via `uv`:

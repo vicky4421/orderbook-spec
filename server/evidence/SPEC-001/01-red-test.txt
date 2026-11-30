@@ -1,0 +1,10 @@
+﻿uv : ImportError while loading conftest 'D:\python\orderbook-spec\server\tests\conftest.py'.
+At line:1 char:1
++ uv run pytest -v 2>&1 | Out-File -FilePath evidence\SPEC-001\01-red-t ...
++ ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ImportError whi...s\conftest.py'.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+tests\conftest.py:2: in <module>
+    from app.main import app
+E   ModuleNotFoundError: No module named 'app.main'
