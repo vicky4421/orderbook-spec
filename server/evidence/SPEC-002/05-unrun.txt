@@ -1,0 +1,5 @@
+No acceptance checks covered by SPEC-002 were left unrun.
+
+Not run:
+- Live MongoDB Atlas integration.
+- Live uvicorn/network deployment test.

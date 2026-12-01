@@ -1,0 +1,100 @@
+D:\Python\orderbook-spec\server\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\Python\orderbook-spec\server\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Python\orderbook-spec\server
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 14 items
+
+tests/test_security_hardening.py::test_api_responses_include_security_headers FAILED [  7%]
+tests/test_security_hardening.py::test_docs_endpoint_exempt_from_strict_api_csp PASSED [ 14%]
+tests/test_security_hardening.py::test_cors_allows_configured_origin_and_blocks_unknown_origin PASSED [ 21%]
+tests/test_security_hardening.py::test_register_rate_limit_returns_429_on_sixth_request FAILED [ 28%]
+tests/test_security_hardening.py::test_sanitization_rejects_null_bytes_control_chars_and_nosql_operators PASSED [ 35%]
+tests/test_security_hardening.py::test_sanitization_normalizes_whitespace_on_valid_registration PASSED [ 42%]
+tests/test_security_hardening.py::test_oversized_payload_returns_413 PASSED [ 50%]
+tests/test_user_register.py::test_health_check_returns_ok PASSED         [ 57%]
+tests/test_user_register.py::test_register_user_success_creates_hashed_user_and_hides_secrets PASSED [ 64%]
+tests/test_user_register.py::test_register_duplicate_email_returns_409 PASSED [ 71%]
+tests/test_user_register.py::test_register_duplicate_username_case_insensitive_returns_409 PASSED [ 78%]
+tests/test_user_register.py::test_register_invalid_email_or_short_password_returns_422 PASSED [ 85%]
+tests/test_user_register.py::test_register_missing_required_fields_returns_422 PASSED [ 92%]
+tests/test_user_register.py::test_register_invalid_role_returns_422 PASSED [100%]
+
+================================== FAILURES ===================================
+_________________ test_api_responses_include_security_headers _________________
+
+client = <httpx.AsyncClient object at 0x0000020DB20267B0>
+
+    @pytest.mark.asyncio
+    async def test_api_responses_include_security_headers(client):
+        health_response = await client.get("/api/v1/health")
+        register_response = await client.post(
+            "/api/v1/users/register",
+            json=valid_payload(),
+        )
+    
+        for response in (health_response, register_response):
+>           assert response.headers["X-Content-Type-Options"] == "nosniff"
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_security_hardening.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = Headers({'content-length': '15', 'content-type': 'application/json', 'vary': 'Origin'})
+key = 'X-Content-Type-Options'
+
+    def __getitem__(self, key: str) -> str:
+        """
+        Return a single header value.
+    
+        If there are multiple headers with the same key, then we concatenate
+        them with commas. See: https://tools.ietf.org/html/rfc7230#section-3.2.2
+        """
+        normalized_key = key.lower().encode(self.encoding)
+    
+        items = [
+            header_value.decode(self.encoding)
+            for _, header_key, header_value in self._list
+            if header_key == normalized_key
+        ]
+    
+        if items:
+            return ", ".join(items)
+    
+>       raise KeyError(key)
+E       KeyError: 'X-Content-Type-Options'
+
+.venv\Lib\site-packages\httpx\_models.py:302: KeyError
+____________ test_register_rate_limit_returns_429_on_sixth_request ____________
+
+client = <httpx.AsyncClient object at 0x0000020DB211C8A0>
+
+    @pytest.mark.asyncio
+    async def test_register_rate_limit_returns_429_on_sixth_request(client):
+        for index in range(6):
+            response = await client.post(
+                "/api/v1/users/register",
+                json=valid_payload(
+                    username=f"rateuser{index}",
+                    email=f"rate{index}@example.com",
+                    contact_number=f"987654321{index}",
+                ),
+            )
+            if index < 5:
+                assert response.status_code in (201, 409)
+            else:
+>               assert response.status_code == 429
+E               assert 201 == 429
+E                +  where 201 = <Response [201 Created]>.status_code
+
+tests\test_security_hardening.py:93: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_security_hardening.py::test_api_responses_include_security_headers
+FAILED tests/test_security_hardening.py::test_register_rate_limit_returns_429_on_sixth_request
+======================== 2 failed, 12 passed in 0.85s =========================
