@@ -1,6 +1,6 @@
 # SPEC-002: API Security Hardening (Headers, CORS, Rate Limiting & Input Sanitization)
 
-- **Status:** draft
+- **Status:** released
 - **Owner:** Vivek Sawant
 - **Component:** `server` (FastAPI Backend)
 - **Depends On:** `SPEC-001-user-register.md` (`released`)
