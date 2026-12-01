@@ -2,13 +2,21 @@ from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, EmailStr, Field
 
+from app.core.sanitization import (
+    ContactNumber,
+    EmailText,
+    HumanText,
+    Password,
+    Username,
+)
+
 class UserRegisterRequest(BaseModel):
-    username: str = Field(..., min_length=3, max_length=50)
-    email: EmailStr
-    password: str = Field(..., min_length=8)
-    name: str = Field(..., min_length=2)
-    contact_number: str = Field(..., min_length=10)
-    shop_name: str = Field(..., min_length=2)
+    username: Username = Field(...)
+    email: EmailText = Field(...)
+    password: Password = Field(...)
+    name: HumanText = Field(..., min_length=2)
+    contact_number: ContactNumber = Field(...)
+    shop_name: HumanText = Field(..., min_length=2)
     role: Literal["shop_owner", "supplier"] = "shop_owner"
 
 class UserResponse(BaseModel):

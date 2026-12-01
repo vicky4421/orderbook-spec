@@ -1,7 +1,4 @@
 import pytest
-import pytest_asyncio
-from app.main import app
-from httpx import ASGITransport, AsyncClient
 
 
 def valid_payload(**overrides):
@@ -17,20 +14,10 @@ def valid_payload(**overrides):
     payload.update(overrides)
     return payload
 
-
-@pytest_asyncio.fixture
-async def async_client():
-    async with AsyncClient(
-        transport=ASGITransport(app=app),
-        base_url="http://test",
-    ) as client:
-        yield client
-
-
 @pytest.mark.asyncio
-async def test_api_responses_include_security_headers(async_client):
-    health_response = await async_client.get("/api/v1/health")
-    register_response = await async_client.post(
+async def test_api_responses_include_security_headers(client):
+    health_response = await client.get("/api/v1/health")
+    register_response = await client.post(
         "/api/v1/users/register",
         json=valid_payload(),
     )
@@ -53,8 +40,8 @@ async def test_api_responses_include_security_headers(async_client):
 
 
 @pytest.mark.asyncio
-async def test_docs_endpoint_exempt_from_strict_api_csp(async_client):
-    response = await async_client.get("/docs")
+async def test_docs_endpoint_exempt_from_strict_api_csp(client):
+    response = await client.get("/docs")
 
     assert response.status_code == 200
     assert "default-src 'none'" not in response.headers.get(
@@ -63,8 +50,8 @@ async def test_docs_endpoint_exempt_from_strict_api_csp(async_client):
 
 
 @pytest.mark.asyncio
-async def test_cors_allows_configured_origin_and_blocks_unknown_origin(async_client):
-    trusted_response = await async_client.options(
+async def test_cors_allows_configured_origin_and_blocks_unknown_origin(client):
+    trusted_response = await client.options(
         "/api/v1/users/register",
         headers={
             "Origin": "http://localhost:5173",
@@ -72,7 +59,7 @@ async def test_cors_allows_configured_origin_and_blocks_unknown_origin(async_cli
             "Access-Control-Request-Headers": "content-type",
         },
     )
-    unknown_response = await async_client.options(
+    unknown_response = await client.options(
         "/api/v1/users/register",
         headers={
             "Origin": "https://evil.example.com",
@@ -90,9 +77,9 @@ async def test_cors_allows_configured_origin_and_blocks_unknown_origin(async_cli
 
 
 @pytest.mark.asyncio
-async def test_register_rate_limit_returns_429_on_sixth_request(async_client):
+async def test_register_rate_limit_returns_429_on_sixth_request(client):
     for index in range(6):
-        response = await async_client.post(
+        response = await client.post(
             "/api/v1/users/register",
             json=valid_payload(
                 username=f"rateuser{index}",
@@ -112,7 +99,7 @@ async def test_register_rate_limit_returns_429_on_sixth_request(async_client):
 
 @pytest.mark.asyncio
 async def test_sanitization_rejects_null_bytes_control_chars_and_nosql_operators(
-    async_client,
+    client,
 ):
     invalid_payloads = [
         valid_payload(username="vivekshop", shop_name="vivek\x00shop"),
@@ -128,7 +115,7 @@ async def test_sanitization_rejects_null_bytes_control_chars_and_nosql_operators
     for index, payload in enumerate(invalid_payloads):
         payload = dict(payload)
         payload["email"] = f"invalid{index}@example.com"
-        response = await async_client.post(
+        response = await client.post(
             "/api/v1/users/register",
             json=payload,
         )
@@ -137,9 +124,9 @@ async def test_sanitization_rejects_null_bytes_control_chars_and_nosql_operators
 
 @pytest.mark.asyncio
 async def test_sanitization_normalizes_whitespace_on_valid_registration(
-    async_client,
+    client,
 ):
-    response = await async_client.post(
+    response = await client.post(
         "/api/v1/users/register",
         json=valid_payload(
             username="  VivekShop  ",
@@ -156,8 +143,8 @@ async def test_sanitization_normalizes_whitespace_on_valid_registration(
 
 
 @pytest.mark.asyncio
-async def test_oversized_payload_returns_413(async_client):
-    response = await async_client.post(
+async def test_oversized_payload_returns_413(client):
+    response = await client.post(
         "/api/v1/users/register",
         json={
             "username": "oversized",

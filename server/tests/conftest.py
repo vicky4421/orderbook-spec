@@ -3,6 +3,7 @@ import os
 os.environ.setdefault("JWT_SECRET_KEY", "pytest-only-ephemeral-key")
 
 import pytest_asyncio
+from app.core.rate_limit import reset_rate_limiter
 from app.main import app
 from app.models.user import User
 from beanie import init_beanie
@@ -22,6 +23,13 @@ async def initialize_db():
     await init_beanie(database=db, document_models=[User])
     yield
     await db.drop_collection("users")
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def reset_rate_limiter_between_tests():
+    reset_rate_limiter()
+    yield
+    reset_rate_limiter()
 
 
 @pytest_asyncio.fixture
