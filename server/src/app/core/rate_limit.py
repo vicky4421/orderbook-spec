@@ -4,7 +4,6 @@ from json import dumps
 
 from fastapi import Request
 
-
 _windows: dict[str, list[float]] = defaultdict(list)
 
 
@@ -62,16 +61,20 @@ class RateLimitMiddleware:
             limit = 60
             allowed, retry_after = _allow(key, limit)
             if not allowed:
-                body = dumps({"detail": "Rate limit exceeded. Try again later."}).encode()
-                await send({
-                    "type": "http.response.start",
-                    "status": 429,
-                    "headers": [
-                        (b"content-type", b"application/json"),
-                        (b"content-length", str(len(body)).encode()),
-                        (b"retry-after", str(retry_after).encode()),
-                    ],
-                })
+                body = dumps(
+                    {"detail": "Rate limit exceeded. Try again later."}
+                ).encode()
+                await send(
+                    {
+                        "type": "http.response.start",
+                        "status": 429,
+                        "headers": [
+                            (b"content-type", b"application/json"),
+                            (b"content-length", str(len(body)).encode()),
+                            (b"retry-after", str(retry_after).encode()),
+                        ],
+                    }
+                )
                 await send({"type": "http.response.body", "body": body})
                 return
 
@@ -84,13 +87,21 @@ class PayloadSizeLimitMiddleware:
         self.max_bytes = max_bytes
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope.get("method", "").upper() not in ("POST", "PUT", "PATCH"):
+        if scope["type"] != "http" or scope.get("method", "").upper() not in (
+            "POST",
+            "PUT",
+            "PATCH",
+        ):
             await self.app(scope, receive, send)
             return
 
         content_length = scope.get("headers", [])
         length = next(
-            (int(value.decode("latin-1")) for name, value in content_length if name.lower() == b"content-length"),
+            (
+                int(value.decode("latin-1"))
+                for name, value in content_length
+                if name.lower() == b"content-length"
+            ),
             None,
         )
         if length is not None and length > self.max_bytes:
@@ -117,12 +128,14 @@ class PayloadSizeLimitMiddleware:
 
     async def _send_413(self, send):
         body = b'{"detail":"Request payload too large."}'
-        await send({
-            "type": "http.response.start",
-            "status": 413,
-            "headers": [
-                (b"content-type", b"application/json"),
-                (b"content-length", str(len(body)).encode()),
-            ],
-        })
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 413,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(body)).encode()),
+                ],
+            }
+        )
         await send({"type": "http.response.body", "body": body})
